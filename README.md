@@ -13,7 +13,7 @@
 
 ## 简介
 
-这是我在 **联想小新 Pro 13（2019 锐龙标压版，Ryzen 5 3550H / Radeon Vega 8）** 上日常使用的 OpenCore 引导 EFI，当前验证系统为 **macOS 26.7.2 Tahoe (25G332, Darwin 25.6)**，显卡与视频编解码由第三方驱动 [TurboAPU](https://github.com/weachy/TurboAPU)（作者 [weachy](https://github.com/weachy)）提供支持。
+这是我在 **联想小新 Pro 13（2019 锐龙标压版，Ryzen 5 3550H / Radeon Vega 8）** 上日常使用的 OpenCore 引导 EFI，当前验证系统为 **macOS 26.7.2 Tahoe (25G332, Darwin 25.6)**，显卡加速与 VDA 硬解硬编由第三方驱动 [TurboAPU](https://github.com/weachy/TurboAPU)（作者 [weachy](https://github.com/weachy)）提供支持。
 
 仓库中的 `EFI/` 即当前正在运行的 ESP EFI 经清理、去重、脱敏后的成品，可直接放入 ESP 的 `EFI` 分区使用。
 
@@ -35,8 +35,7 @@
 | 功能 | 状态 | 说明 |
 | :--- | :---: | :--- |
 | 显卡硬件加速（Metal / QE/CI） | ✅ | TurboAPU 1.0.3 驱动 `AMDRadeonX5000`，Metal 3 |
-| H.264 / HEVC 8-bit / HEVC 10-bit 硬解 | ✅ | `-tavcn1 -tavcn1hevc -tavcn1hevc10` |
-| H.264 / HEVC 8-bit 硬编 | ✅ | `-tavcn1avcenc -tavcn1hevcenc`，H.264 码率控制生效 |
+| VDA 硬解硬编 | ✅ | 支持（TurboAPU 1.0.3） |
 | 内建音频（扬声器 / 麦克风 / 线路输入） | ✅ | AppleALC + SimpleHDA，`alcid=96` |
 | Wi-Fi（BCM4360） | ✅ | SimpleBCM 1.2.1 |
 | 蓝牙 | ✅ | 与无线同一组合卡 |
@@ -97,7 +96,7 @@ ACPI Patch：`EC0 _STA → XSTA`、`_OSI → XOSI`。
 | NullEthernet | 1.0.6 | 无有线网卡时提供 en0 占位（iServices 需要） |
 | NVMeFix | 1.1.3 | NVMe 电源管理修补 |
 | RestrictEvents | 1.1.6 | 屏蔽 CPU 型号 / 内存事件 |
-| **TurboAPU** | **1.0.3** | **Vega APU 显卡加速 + VCN 1.0 硬解硬编 + H.264 码控修复** |
+| **TurboAPU** | **1.0.3** | **Vega APU 显卡加速 + VDA 硬解硬编** |
 | USBToolBox | 1.2.0 | USB 端口注入框架 |
 | UTBMap | 1.1 | 本机 USB 端口映射（仅本机型） |
 | VoodooPS2Controller | 2.3.7 | PS/2 内建键盘（含 Keyboard 插件） |
@@ -129,9 +128,8 @@ keepsyms=1 -vi2c-force-polling npci=0x2000 alcid=96 -tavcn1 -tavcn1hevc -tavcn1h
 | `-vi2c-force-polling` | VoodooI2C 强制轮询，缓解触控板 I2C 中断丢失 |
 | `npci=0x2000` | 避免 PCI 配置阶段卡住 |
 | `alcid=96` | AppleALC 声卡布局 ID |
-| `-tavcn1` | 启用 TurboAPU 的 VCN 1.0 硬解通道 |
-| `-tavcn1hevc` / `-tavcn1hevc10` | 开启 VCN 1.0 的 HEVC Main / Main 10 硬解 |
-| `-tavcn1avcenc` / `-tavcn1hevcenc` | 开启 VCN 1.0 的 H.264 / HEVC 硬件编码 |
+| `-tavcn1` / `-tavcn1hevc` / `-tavcn1hevc10` | TurboAPU 硬解开关 |
+| `-tavcn1avcenc` / `-tavcn1hevcenc` | TurboAPU 硬编开关 |
 
 其它安全相关：`SecureBootModel = Disabled`，`Vault = Optional`，`csr-active-config = 00000000`（SIP 开启）。
 
